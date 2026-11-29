@@ -40,6 +40,9 @@ MongoDB is used to store and manage job application information.
 Purpose
 
 The main objective of this project is to simplify job application tracking and help candidates make better decisions during their job search.
+## Project Dashboard
+
+![Job AI Dashboard](Screenshot%202026-11-29%20204542.png)
 
 Developed By
 
