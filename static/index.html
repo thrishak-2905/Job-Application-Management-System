@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobAI Management System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5fa;
+    color: #222;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 230px;
+    background: #172554;
+    color: white;
+    padding: 25px 15px;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 21px;
+}
+
+.nav-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 7px;
+    text-align: left;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.nav-btn:hover, .nav-btn.active {
+    background: #2563eb;
+}
+
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.card h3 {
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 20px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+button.action {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 10px 5px 10px 0;
+}
+
+button.action:hover {
+    background: #1d4ed8;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #eaf0ff;
+}
+
+.result {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.result h3 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.result-item {
+    padding: 10px;
+    margin: 8px 0;
+    background: white;
+    border-left: 3px solid #2563eb;
+    border-radius: 5px;
+}
+
+.result ul {
+    padding-left: 25px;
+    margin: 8px 0;
+}
+
+.message {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+@media(max-width:700px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<aside class="sidebar">
+    <h2>JobAI System</h2>
+
+    <button class="nav-btn active" onclick="showPage('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('applications', this)">Applications</button>
+    <button class="nav-btn" onclick="showPage('addApplication', this)">Add Application</button>
+    <button class="nav-btn" onclick="showPage('assistant', this)">AI Assistant</button>
+    <button class="nav-btn" onclick="showPage('skillAnalysis', this)">Skill Analysis</button>
+</aside>
+
+<main class="main">
+
+<header>
+    <h1>Job Application Management System</h1>
+    <p>Manage applications and analyze your career opportunities.</p>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+
+    <h2>Dashboard</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Applications</h3>
+            <p id="totalCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Applied</h3>
+            <p id="appliedCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Interview</h3>
+            <p id="interviewCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Shortlisted</h3>
+            <p id="shortlistedCount">0</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>My Job Applications</h3>
+        <button class="action" onclick="loadApplications()">Refresh Data</button>
+        <p id="dashboardMessage" class="message"></p>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- APPLICATIONS -->
+<section id="applications" class="page">
+
+    <h2>All Applications</h2>
+
+    <div class="panel">
+        <button class="action" onclick="loadApplications()">Refresh Applications</button>
+        <p id="applicationMessage" class="message"></p>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="applicationsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ADD APPLICATION -->
+<section id="addApplication" class="page">
+
+    <h2>Add New Application</h2>
+
+    <div class="panel">
+
+        <form id="applicationForm">
+
+            <label>Applicant Name</label>
+            <input id="applicantName" required placeholder="Enter your name">
+
+            <label>Company</label>
+            <input id="company" required placeholder="Enter company name">
+
+            <label>Job Role</label>
+            <input id="jobRole" required placeholder="Enter job role">
+
+            <label>Email</label>
+            <input id="email" type="email" required placeholder="Enter email">
+
+            <label>Your Skills (comma separated)</label>
+            <textarea id="skills" required placeholder="Python, SQL, FastAPI"></textarea>
+
+            <label>Required Skills (comma separated)</label>
+            <textarea id="requiredSkills" required placeholder="Python, SQL, MongoDB"></textarea>
+
+            <label>Application Status</label>
+            <select id="status">
+                <option>Applied</option>
+                <option>Interview</option>
+                <option>Shortlisted</option>
+                <option>Rejected</option>
+            </select>
+
+            <button class="action" type="submit">Save Application</button>
+
+        </form>
+
+        <p id="addMessage" class="message"></p>
+    </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section id="assistant" class="page">
+
+    <h2>AI Job Application Assistant</h2>
+
+    <div class="panel">
+        <p>Let the AI assistant analyze your applications and rank priorities.</p>
+
+        <button class="action" onclick="runAssistant()">Run AI Assistant</button>
+
+        <div id="assistantResults" class="result">
+            AI assistant results will appear here.
+        </div>
+    </div>
+</section>
+
+<!-- SKILL ANALYSIS -->
+<section id="skillAnalysis" class="page">
+
+    <h2>AI Skill Analysis</h2>
+
+    <div class="panel">
+        <p>Analyze candidate skills, skill matching percentage, missing skills and recommendations.</p>
+
+        <button class="action" onclick="analyzeSkills()">Analyze My Skills</button>
+
+        <div id="skillResults" class="result">
+            Your skill analysis will appear here.
+        </div>
+    </div>
+</section>
+
+</main>
+</div>
+
+<script>
+
+const API = "";
+
+function showPage(pageId, button) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    if (pageId === "dashboard" || pageId === "applications") {
+        loadApplications();
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function getApplicationList(result) {
+
+    if (Array.isArray(result)) return result;
+
+    if (!result || typeof result !== "object") return [];
+
+    const possibleKeys = [
+        "applications",
+        "data",
+        "results",
+        "items"
+    ];
+
+    for (const key of possibleKeys) {
+        if (Array.isArray(result[key])) {
+            return result[key];
+        }
+    }
+
+    return [];
+}
+
+async function loadApplications() {
+
+    const dashboardMessage = document.getElementById("dashboardMessage");
+    const applicationMessage = document.getElementById("applicationMessage");
+
+    dashboardMessage.innerText = "Loading applications...";
+    applicationMessage.innerText = "Loading applications...";
+
+    try {
+
+        const response = await fetch(API + "/applications");
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify(result.detail || result));
+        }
+
+        const applications = getApplicationList(result);
+
+        if (!Array.isArray(applications)) {
+            throw new Error("Unexpected applications response.");
+        }
+
+        const total = applications.length;
+
+        const countStatus = status =>
+            applications.filter(app =>
+                String(app.status || app.application_status || "")
+                .toLowerCase() === status.toLowerCase()
+            ).length;
+
+        document.getElementById("totalCount").innerText = total;
+        document.getElementById("appliedCount").innerText = countStatus("Applied");
+        document.getElementById("interviewCount").innerText = countStatus("Interview");
+        document.getElementById("shortlistedCount").innerText = countStatus("Shortlisted");
+
+        const dashboardTable = document.getElementById("dashboardTable");
+        const applicationsTable = document.getElementById("applicationsTable");
+
+        if (total === 0) {
+
+            dashboardTable.innerHTML =
+                '<tr><td colspan="3">No applications found.</td></tr>';
+
+            applicationsTable.innerHTML =
+                '<tr><td colspan="4">No applications found.</td></tr>';
+
+        } else {
+
+            dashboardTable.innerHTML = applications.map(app => `
+                <tr>
+                    <td>${escapeHTML(app.company)}</td>
+                    <td>${escapeHTML(app.job_role)}</td>
+                    <td>${escapeHTML(app.status || app.application_status)}</td>
+                </tr>
+            `).join("");
+
+            applicationsTable.innerHTML = applications.map(app => `
+                <tr>
+                    <td>${escapeHTML(app.applicant_name)}</td>
+                    <td>${escapeHTML(app.company)}</td>
+                    <td>${escapeHTML(app.job_role)}</td>
+                    <td>${escapeHTML(app.status || app.application_status)}</td>
+                </tr>
+            `).join("");
+        }
+
+        dashboardMessage.innerText = "Applications loaded successfully.";
+        applicationMessage.innerText = "Applications loaded successfully.";
+
+    } catch (error) {
+
+        dashboardMessage.innerText = "Error: " + error.message;
+        applicationMessage.innerText = "Error: " + error.message;
+
+        console.error("Application loading error:", error);
+    }
+}
+
+document.getElementById("applicationForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("addMessage");
+    message.innerText = "Saving application...";
+
+    const applicationData = {
+        applicant_name: document.getElementById("applicantName").value.trim(),
+        company: document.getElementById("company").value.trim(),
+        job_role: document.getElementById("jobRole").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        skills: document.getElementById("skills").value.split(",").map(s => s.trim()).filter(Boolean),
+        required_skills: document.getElementById("requiredSkills").value.split(",").map(s => s.trim()).filter(Boolean),
+        status: document.getElementById("status").value
+    };
+
+    try {
+
+        const response = await fetch(API + "/applications", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(applicationData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify(result.detail || result));
+        }
+
+        message.innerText = "Application saved successfully!";
+
+        document.getElementById("applicationForm").reset();
+
+        await loadApplications();
+
+    } catch (error) {
+
+        message.innerText = "Error saving application: " + error.message;
+        console.error(error);
+    }
+});
+
+function displayReport(data) {
+
+    if (data === null || data === undefined) {
+        return "<p>No information available.</p>";
+    }
+
+    if (Array.isArray(data)) {
+
+        if (data.length === 0) {
+            return "<p>No records found.</p>";
+        }
+
+        return "<ul>" + data.map(item =>
+            "<li>" + displayReport(item) + "</li>"
+        ).join("") + "</ul>";
+    }
+
+    if (typeof data === "object") {
+
+        return Object.entries(data).map(([key, value]) => `
+            <div class="result-item">
+                <strong>${escapeHTML(key.replaceAll("_", " "))}</strong>
+                <div>${displayReport(value)}</div>
+            </div>
+        `).join("");
+    }
+
+    return escapeHTML(data);
+}
+
+async function runAssistant() {
+
+    const output = document.getElementById("assistantResults");
+
+    output.innerText = "AI assistant is analyzing your applications...";
+
+    try {
+
+        const response = await fetch(API + "/ai/assistant", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify(result.detail || result));
+        }
+
+        output.innerHTML =
+            "<h3>AI Assistant Report</h3>" + displayReport(result);
+
+    } catch (error) {
+
+        output.innerText = "AI assistant error: " + error.message;
+        console.error(error);
+    }
+}
+
+async function analyzeSkills() {
+
+    const output = document.getElementById("skillResults");
+
+    output.innerText = "Analyzing candidate skills...";
+
+    try {
+
+        const response = await fetch(API + "/ai/analyze");
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify(result.detail || result));
+        }
+
+        output.innerHTML =
+            "<h3>AI Skill Analysis Report</h3>" + displayReport(result);
+
+    } catch (error) {
+
+        output.innerText = "Skill analysis error: " + error.message;
+        console.error(error);
+    }
+}
+
+loadApplications();
+
+</script>
+
+</body>
+</html>
